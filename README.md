@@ -4,6 +4,32 @@ A full-stack platform for hyperspectral image classification, integrating datase
 
 This project is designed for small-sample hyperspectral classification scenarios and aims to provide a reproducible engineering workflow for data processing, model experimentation, classification map generation, and system-level deployment.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Frontend Admin<br/>Vue 3 + TypeScript"] --> B["Backend API<br/>FastAPI"]
+    B --> C["Metadata Store<br/>PostgreSQL"]
+    B --> D["Cache / Task State<br/>Redis"]
+    B --> E["Object Storage<br/>MinIO"]
+    B --> F["Training Orchestration<br/>Kubeflow Pipelines"]
+    F --> G["Training Jobs<br/>GPU / PyTorch"]
+    F --> H["Hyperparameter Search<br/>Katib"]
+    B --> I["Online Inference<br/>KServe"]
+    I --> E
+    A --> J["Visualization<br/>Classification Map / Metrics"]
+    K["Monitoring<br/>Prometheus + Grafana + Loki"] --> B
+    K --> G
+    K --> I
+```
+
+The platform separates business management, model training, inference serving, and deployment concerns:
+
+- the frontend focuses on task management and visualization
+- the backend manages metadata, workflow coordination, and API delivery
+- the ML layer handles training, hyperparameter tuning, and model serving
+- the infrastructure layer provides storage, monitoring, and Kubernetes deployment
+
 ## Overview
 
 The platform is built around the full lifecycle of hyperspectral image classification:
@@ -18,6 +44,41 @@ The platform is built around the full lifecycle of hyperspectral image classific
 - Kubernetes-ready deployment
 
 It is especially suitable for few-shot hyperspectral scenarios such as `20 samples per class`, where reproducibility, experiment management, and deployment consistency are critical.
+
+## Workflow
+
+```mermaid
+flowchart TD
+    A["Upload hyperspectral dataset"] --> B["Create sample set"]
+    B --> C["Configure training task"]
+    C --> D["Run model training"]
+    D --> E["Evaluate OA / AA / Kappa"]
+    E --> F["Publish model version"]
+    F --> G["Run inference task"]
+    G --> H["Generate classification map"]
+    H --> I["Visualize results and export report"]
+```
+
+### End-to-End Process
+
+1. Prepare hyperspectral scenes and metadata
+2. Organize categories and sample sets
+3. Launch training experiments with fixed parameters and reproducible records
+4. Compare model metrics and keep the best version
+5. Publish the model for inference
+6. Generate classification maps and visualize them in the admin console
+
+## Core Modules
+
+| Module | Description |
+| --- | --- |
+| Dataset Management | Register hyperspectral scenes, metadata, bands, and preview assets |
+| Sample Set Management | Manage class schema, train/val/test splits, and few-shot sample versions |
+| Training Center | Create training tasks, monitor status, and track experiment results |
+| Model Center | Maintain model versions, publish records, and serving endpoints |
+| Inference Center | Run offline inference tasks and manage classification outputs |
+| Visualization Center | Display classification maps, legends, and accuracy metrics |
+| Deployment Layer | Provide Docker and Kubernetes deployment capability |
 
 ## Highlights
 
@@ -65,6 +126,24 @@ It is especially suitable for few-shot hyperspectral scenarios such as `20 sampl
 └── README.md
 ```
 
+## Visualized Project Layout
+
+```mermaid
+flowchart TD
+    A["Repository Root"] --> B["backend/"]
+    A --> C["frontend/"]
+    A --> D["deploy/"]
+    A --> E["docs/"]
+    B --> B1["FastAPI app"]
+    B --> B2["schemas / services / storage"]
+    C --> C1["Vue admin views"]
+    C --> C2["router / api / styles"]
+    D --> D1["K8s manifests"]
+    D --> D2["future Helm / Kubeflow / KServe"]
+    E --> E1["architecture docs"]
+    E --> E2["algorithm / API / deployment docs"]
+```
+
 ## Documents
 
 - `docs/01-总体技术方案.md`
@@ -82,6 +161,38 @@ This repository currently includes:
 - backend API scaffold
 - frontend admin scaffold
 - Kubernetes deployment skeleton
+
+## Current UI Scope
+
+The current frontend scaffold already includes these pages:
+
+- dashboard overview
+- dataset management
+- training task list
+- inference task list
+- classification map visualization placeholder
+
+The current backend scaffold already includes:
+
+- health check endpoint
+- authentication demo API
+- dataset APIs
+- sample set APIs
+- training task APIs
+- model publish API
+- inference task APIs
+
+## Screenshots Plan
+
+Recommended screenshots to add after the next iteration:
+
+- dashboard overview page
+- dataset list page
+- training task page
+- classification map page
+- Kubernetes deployment architecture diagram
+
+You can place future screenshots in a directory such as `docs/assets/` and reference them from this README.
 
 ## Backend API Scaffold
 
