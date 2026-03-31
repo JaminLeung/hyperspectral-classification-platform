@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hsi-backend
+  namespace: hsi-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hsi-backend
+  template:
+    metadata:
+      labels:
+        app: hsi-backend
+    spec:
+      containers:
+        - name: backend
+          image: hsi-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: API_V1_PREFIX
+              value: /api/v1

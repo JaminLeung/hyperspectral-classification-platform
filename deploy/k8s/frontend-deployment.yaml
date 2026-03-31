@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hsi-frontend
+  namespace: hsi-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hsi-frontend
+  template:
+    metadata:
+      labels:
+        app: hsi-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: hsi-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
